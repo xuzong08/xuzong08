@@ -1,0 +1,23 @@
+name: skin
+on:
+  workflow_dispatch:
+  push:
+    paths: [skin.py]
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 skin.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add card.svg
+          git diff --cached --quiet || git commit -m "update card"
+          git push
